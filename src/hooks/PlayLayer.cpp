@@ -115,10 +115,10 @@ class $modify(RLPlayLayer, PlayLayer) {
     }
 
     bool playerNear(CCPoint const& pos) {
-        auto near = [&](PlayerObject* p) {
+        auto isClose = [&](PlayerObject* p) {
             return p && p->getPosition().getDistance(pos) < 90.f;
         };
-        return near(m_player1) || near(m_player2);
+        return isClose(m_player1) || isClose(m_player2);
     }
 
     void postUpdate(float dt) {
