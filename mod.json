@@ -26,7 +26,7 @@
 			"type": "string",
 			"name": "Server URL",
 			"description": "The Rated Layouts server to connect to.",
-			"default": "https://rated-layouts.example.com"
+			"default": "https://rated-layouts-production.up.railway.app"
 		},
 		"auto-submit": {
 			"type": "bool",

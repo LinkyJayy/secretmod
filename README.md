@@ -41,6 +41,6 @@ node server.js           # Node.js 22.13+ is required, no npm install needed
 
 Environment variables: `PORT` (default 8787), `DB_PATH` (SQLite file), `OWNER_USERNAME` (default `Zalith9`), `OWNER_ACCOUNT_ID` (optional: pin the owner to one GD account ID, recommended), `ARGON_URL`.
 
-Then set the default `server-url` in `mod.json` to your server's HTTPS address before releasing. Players can also change it in the mod settings.
+The mod connects to `https://rated-layouts-production.up.railway.app` by default (`server-url` in `mod.json`). Players can change it in the mod settings.
 
 Tests: `cd server && npm test`.
