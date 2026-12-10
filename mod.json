@@ -1,0 +1,50 @@
+{
+	"geode": "6.1.0",
+	"gd": {
+		"win": "2.2091",
+		"android": "2.2091"
+	},
+	"id": "zalith9.rated-layouts",
+	"name": "Rated Layouts",
+	"version": "v1.0.0",
+	"developer": "Zalith9",
+	"description": "A rating system for layouts: earn Sparks, Planets, Rubies and Blue Coins!",
+	"tags": ["online", "enhancement", "interface"],
+	"resources": {
+		"spritesheets": {
+			"RatedLayoutsSheet": [
+				"resources/sprites/*.png"
+			]
+		}
+	},
+	"dependencies": {
+		"geode.node-ids": ">=v1.23.3",
+		"dankmeme.argon": ">=2.0.0-beta.1"
+	},
+	"settings": {
+		"server-url": {
+			"type": "string",
+			"name": "Server URL",
+			"description": "The Rated Layouts server to connect to.",
+			"default": "https://rated-layouts.example.com"
+		},
+		"auto-submit": {
+			"type": "bool",
+			"name": "Submit Completions",
+			"description": "Automatically submit completions of rated layouts to earn <cl>Sparks</c>, <co>Planets</c>, <cr>Rubies</c> and <cb>Blue Coins</c>. Requires logging in with Argon.",
+			"default": true
+		},
+		"replace-coins": {
+			"type": "bool",
+			"name": "Blue Coins In-Level",
+			"description": "Replace user coins with <cb>Blue Coins</c> while playing a rated layout.",
+			"default": true
+		},
+		"show-cell-badges": {
+			"type": "bool",
+			"name": "Badges In Level Lists",
+			"description": "Show the Rated Layouts rating on levels in search results and lists.",
+			"default": true
+		}
+	}
+}

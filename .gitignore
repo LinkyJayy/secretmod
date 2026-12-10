@@ -1,0 +1,6 @@
+build/
+build-*/
+.cache/
+server/node_modules/
+server/*.db
+server/*.db-*

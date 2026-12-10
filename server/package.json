@@ -1,0 +1,12 @@
+{
+  "name": "rated-layouts-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Backend for the Rated Layouts Geode mod",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test.js"
+  }
+}
