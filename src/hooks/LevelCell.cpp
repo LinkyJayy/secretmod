@@ -1,4 +1,4 @@
-#include "../RL.hpp"
+#include "../ui/Popups.hpp"
 #include <Geode/modify/LevelCell.hpp>
 
 using namespace rl;
@@ -22,7 +22,7 @@ class $modify(RLLevelCell, LevelCell) {
         if (auto old = m_mainLayer->getChildByID("rating-badge"_spr)) old->removeFromParent();
 
         auto size = this->getContentSize();
-        if (size.width <= 0 || size.height <= 0) size = {356.f, 90.f};
+        if (size.width <= 0 || size.height <= 0) size = CCSize(356.f, 90.f);
 
         auto badge = CCNode::create();
         badge->setID("rating-badge"_spr);
