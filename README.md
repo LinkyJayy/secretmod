@@ -13,12 +13,12 @@ A Geode mod for Geometry Dash **2.2091** (Windows and Android64, Geode **v6.1.0*
 ## What's in the mod
 
 - **Level page**: rated layouts show their Sparks/Planets, Blue Coins and a difficulty face and feature state that match the Rated Layouts rating.
-  - **Zalith9** (and any moderators Zalith9 adds) get a hammer button to rate, re-rate or unrate a layout and make it the Weekly Layout.
+  - **Zalith9** (and any moderators Zalith9 adds) get a hammer button to rate, re-rate or unrate a layout and make it the Daily, Weekly or Monthly Layout.
   - Everyone else gets a **Community Vote** button to suggest a rating for unrated layouts.
 - **Playing**: user coins in rated layouts become spinning Blue Coins (faded `Empty` coins if you already collected them). Beating a rated layout gives Sparks or Planets, Rubies and Blue Coins (Blue Coins only count once the coins are verified).
-- **Create tab** → Rated Layouts button opens the menu: Classic, Platformer, Demons, Weekly Layout, Recent, Featured, Leaderboards (Sparks, Planets, Rubies, Blue Coins, Creators by Blueprint Points) and My Stats.
+- **Create tab** → Rated Layouts button opens the menu: Classic, Platformer, Demons, Daily / Weekly / Monthly Layouts, Recent, Featured, Leaderboards (Sparks, Planets, Rubies, Blue Coins, Creators by Blueprint Points) and My Stats.
 - **Profiles**: a Rated Layouts button shows anyone's stats. For Zalith9 it also has **Make Mod / Ban / Reset Stats**.
-- **Owner panel** (Zalith9 only, from the Rated Layouts menu): add or remove moderators, set or clear the Weekly Layout, and review Community Votes.
+- **Owner panel** (Zalith9 only, from the Rated Layouts menu): add or remove moderators, set or clear the Daily, Weekly and Monthly Layouts, and review Community Votes.
 - **Level lists**: rated layouts get a small Sparks/Planets badge in search results.
 
 Logging in uses [Argon](https://github.com/GlobedGD/argon), so the server knows which GD account is really Zalith9. Nobody can rate just by changing their name in the mod.

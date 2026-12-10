@@ -28,7 +28,7 @@ RatePopup::~RatePopup() {
 }
 
 bool RatePopup::init(GJGameLevel* level, std::optional<Rating> existing, std::function<void(Rating const&)> onDone) {
-    if (!Popup::init(360.f, 280.f)) return false;
+    if (!Popup::init(360.f, 320.f)) return false;
     m_level = level;
     m_level->retain();
     m_onDone = std::move(onDone);
@@ -110,15 +110,15 @@ bool RatePopup::init(GJGameLevel* level, std::optional<Rating> existing, std::fu
     if (level->m_coins > 0) {
         auto toggler = CCMenuItemToggler::createWithStandardSprites(this, menu_selector(RatePopup::onToggleCoins), .55f);
         toggler->toggle(m_coinsVerified);
-        toggler->setPosition({40.f, 62.f});
+        toggler->setPosition({40.f, 88.f});
         menu->addChild(toggler);
         auto coinIcon = spr("RL_BlueCoinSmall.png");
         coinIcon->setScale(18.f / coinIcon->getContentSize().height);
-        coinIcon->setPosition({62.f, 62.f});
+        coinIcon->setPosition({62.f, 88.f});
         m_mainLayer->addChild(coinIcon);
         auto coinLabel = makeLabel(fmt::format("Verify {} Blue Coin{}", level->m_coins, level->m_coins == 1 ? "" : "s"), "bigFont.fnt", .35f);
         coinLabel->setAnchorPoint({0.f, .5f});
-        coinLabel->setPosition({75.f, 62.f});
+        coinLabel->setPosition({75.f, 88.f});
         m_mainLayer->addChild(coinLabel);
     }
 
@@ -127,12 +127,22 @@ bool RatePopup::init(GJGameLevel* level, std::optional<Rating> existing, std::fu
     menu->addChild(submit);
     if (m_existing) {
         auto unrate = makeTextButton("Unrate", this, menu_selector(RatePopup::onUnrate), 0, .65f, "GJ_button_06.png");
-        auto weekly = makeTextButton("Weekly", this, menu_selector(RatePopup::onWeekly), 0, .65f, "GJ_button_02.png");
-        unrate->setPosition({w / 2 - 105.f, 25.f});
-        submit->setPosition({w / 2, 25.f});
-        weekly->setPosition({w / 2 + 105.f, 25.f});
+        unrate->setPosition({w / 2 - 70.f, 25.f});
+        submit->setPosition({w / 2 + 50.f, 25.f});
         menu->addChild(unrate);
-        menu->addChild(weekly);
+
+        // Make it the Daily / Weekly / Monthly Layout
+        for (int i = 0; i < 3; ++i) {
+            auto icon = spr(FEATURED_SLOTS[i].sprite);
+            icon->setScale(26.f / icon->getContentSize().height);
+            auto btn = makeButton(icon, this, menu_selector(RatePopup::onFeatureSlot), i);
+            btn->setPosition({w / 2 - 40.f + i * 40.f, 58.f});
+            menu->addChild(btn);
+        }
+        auto setAs = makeLabel("Set as:", "goldFont.fnt", .45f);
+        setAs->setAnchorPoint({1.f, .5f});
+        setAs->setPosition({w / 2 - 62.f, 58.f});
+        m_mainLayer->addChild(setAs);
     } else {
         submit->setPosition({w / 2, 25.f});
     }
@@ -251,18 +261,20 @@ void RatePopup::onUnrate(CCObject*) {
     );
 }
 
-void RatePopup::onWeekly(CCObject*) {
+void RatePopup::onFeatureSlot(CCObject* sender) {
     if (m_busy) return;
+    auto const& slot = FEATURED_SLOTS[std::clamp(sender->getTag(), 0, 2)];
     m_busy = true;
     int id = m_level->m_levelID.value();
-    authed("POST", "/weekly", matjson::makeObject({{"levelID", id}}), [self = WeakRef(this)](JsonResult res) {
+    std::string name = slot.name;
+    authed("POST", fmt::format("/featured/{}", slot.id), matjson::makeObject({{"levelID", id}}), [self = WeakRef(this), name](JsonResult res) {
         auto popup = self.lock();
         if (popup) popup->m_busy = false;
         if (res.isErr()) {
-            showError("Weekly Layout", res.unwrapErr());
+            showError(name + " Layout", res.unwrapErr());
             return;
         }
-        Notification::create("Set as the Weekly Layout!", NotificationIcon::Success)->show();
+        Notification::create(fmt::format("Set as the {} Layout!", name), NotificationIcon::Success)->show();
     });
 }
 

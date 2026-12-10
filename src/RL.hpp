@@ -49,6 +49,18 @@ struct UserStats {
     static UserStats fromJson(matjson::Value const& json);
 };
 
+// Daily / Weekly / Monthly Layouts
+struct FeaturedSlot {
+    char const* id;     // server slot name
+    char const* name;   // display name
+    char const* sprite; // button sprite
+};
+inline constexpr FeaturedSlot FEATURED_SLOTS[] = {
+    {"daily", "Daily", "RL_daily01.png"},
+    {"weekly", "Weekly", "RL_weekly01.png"},
+    {"monthly", "Monthly", "RL_monthly01.png"},
+};
+
 // ---------- json helpers ----------
 
 int jInt(matjson::Value const& json, std::string_view key, int def = 0);

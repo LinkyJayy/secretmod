@@ -8,7 +8,7 @@
 - <cb>Blue Coins</c>: the coins of rated layouts, once they're verified.
 - <cj>Blueprint Points</c>: creator points for layouts that got rated.
 
-Open the menu from the <cy>Rated Layouts</c> button in the Create tab to find rated Classic, Platformer and Demon layouts, the Weekly Layout, Featured layouts, and the leaderboards.
+Open the menu from the <cy>Rated Layouts</c> button in the Create tab to find rated Classic, Platformer and Demon layouts, the Daily, Weekly and Monthly Layouts, Featured layouts, and the leaderboards.
 
 Think a layout deserves a rating? Use the <cg>Community Vote</c> button on its level page.
 

@@ -57,6 +57,12 @@ test("full flow", async () => {
   assert.equal((await call("POST", "/weekly", { levelID: 999 }, owner.session)).status, 400);
   await call("POST", "/weekly", { levelID: 100 }, owner.session);
   assert.equal((await call("GET", "/weekly")).body.levelID, 100);
+  await call("POST", "/featured/daily", { levelID: 200 }, owner.session);
+  await call("POST", "/featured/monthly", { levelID: 100 }, owner.session);
+  let f = (await call("GET", "/featured")).body;
+  assert.deepEqual([f.daily.levelID, f.weekly.levelID, f.monthly.levelID], [200, 100, 100]);
+  assert.equal((await call("POST", "/featured/yearly", { levelID: 100 }, owner.session)).status, 404);
+  assert.equal((await call("POST", "/featured/daily", { levelID: 100 }, player.session)).status, 403);
 
   // staff management
   assert.equal((await call("POST", "/staff", { username: "player", role: "mod" }, player.session)).status, 403);
@@ -74,5 +80,7 @@ test("full flow", async () => {
   await call("POST", "/levels/100/unrate", {}, owner.session);
   assert.equal((await call("GET", "/levels/100")).body.rated, false);
   assert.equal((await call("GET", "/weekly")).body.levelID, 0);
+  f = (await call("GET", "/featured")).body;
+  assert.deepEqual([f.daily.levelID, f.monthly.levelID], [200, 0]);
   server.close();
 });

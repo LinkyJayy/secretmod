@@ -13,7 +13,7 @@ ManagePopup* ManagePopup::create() {
 }
 
 bool ManagePopup::init() {
-    if (!Popup::init(360.f, 280.f)) return false;
+    if (!Popup::init(360.f, 290.f)) return false;
     auto const w = m_size.width;
     auto const h = m_size.height;
     this->setTitle("Manage Rated Layouts");
@@ -44,27 +44,45 @@ bool ManagePopup::init() {
     remove->setPosition({295.f, h - 105.f});
     menu->addChild(remove);
 
-    // --- Weekly ---
-    auto weeklyTitle = iconCount(spr("RL_weekly01.png"), 18.f, "Weekly Layout", .45f);
-    weeklyTitle->setPosition({w / 2, h - 145.f});
-    m_mainLayer->addChild(weeklyTitle);
+    // --- Daily / Weekly / Monthly ---
+    auto featTitle = makeLabel("Daily / Weekly / Monthly Layouts", "goldFont.fnt", .5f);
+    featTitle->setPosition({w / 2, h - 140.f});
+    m_mainLayer->addChild(featTitle);
 
-    m_weeklyLabel = makeLabel("", "chatFont.fnt", .7f);
-    m_weeklyLabel->setPosition({w / 2, h - 166.f});
-    m_mainLayer->addChild(m_weeklyLabel);
+    m_featuredLabel = CCLabelBMFont::create("", "chatFont.fnt", w - 40.f, kCCTextAlignmentCenter);
+    m_featuredLabel->setScale(.65f);
+    m_featuredLabel->setPosition({w / 2, h - 162.f});
+    m_mainLayer->addChild(m_featuredLabel);
 
-    m_weeklyInput = TextInput::create(150.f, "Level ID");
-    m_weeklyInput->setCommonFilter(CommonFilter::Uint);
-    m_weeklyInput->setMaxCharCount(12);
-    m_weeklyInput->setPosition({100.f, h - 195.f});
-    m_mainLayer->addChild(m_weeklyInput);
+    // Slot picker: < Weekly >
+    auto left = CCSprite::createWithSpriteFrameName("navArrowBtn_001.png");
+    left->setScale(.35f);
+    left->setFlipX(true);
+    auto prev = makeButton(left, this, menu_selector(ManagePopup::onSlot), -1);
+    prev->setPosition({30.f, h - 207.f});
+    menu->addChild(prev);
+    m_slotLabel = makeLabel("", "bigFont.fnt", .4f);
+    m_slotLabel->setPosition({72.f, h - 207.f});
+    m_mainLayer->addChild(m_slotLabel);
+    auto right = CCSprite::createWithSpriteFrameName("navArrowBtn_001.png");
+    right->setScale(.35f);
+    auto next = makeButton(right, this, menu_selector(ManagePopup::onSlot), 1);
+    next->setPosition({114.f, h - 207.f});
+    menu->addChild(next);
 
-    auto set = makeTextButton("Set", this, menu_selector(ManagePopup::onSetWeekly), 0, .55f);
-    set->setPosition({222.f, h - 195.f});
+    m_featuredInput = TextInput::create(90.f, "Level ID");
+    m_featuredInput->setCommonFilter(CommonFilter::Uint);
+    m_featuredInput->setMaxCharCount(12);
+    m_featuredInput->setPosition({180.f, h - 207.f});
+    m_mainLayer->addChild(m_featuredInput);
+
+    auto set = makeTextButton("Set", this, menu_selector(ManagePopup::onSetFeatured), 0, .5f);
+    set->setPosition({255.f, h - 207.f});
     menu->addChild(set);
-    auto clear = makeTextButton("Clear", this, menu_selector(ManagePopup::onClearWeekly), 0, .55f, "GJ_button_06.png");
-    clear->setPosition({295.f, h - 195.f});
+    auto clear = makeTextButton("Clear", this, menu_selector(ManagePopup::onClearFeatured), 0, .5f, "GJ_button_06.png");
+    clear->setPosition({310.f, h - 207.f});
     menu->addChild(clear);
+    this->onSlot(nullptr);
 
     // --- Suggestions ---
     auto suggestions = makeTextButton("Community Votes", this, menu_selector(ManagePopup::onSuggestions), 0, .6f, "GJ_button_02.png");
@@ -94,15 +112,29 @@ void ManagePopup::load() {
         popup->m_staffLabel->setString(names.empty() ? "No moderators yet" : names.c_str());
         popup->m_staffLabel->limitLabelWidth(popup->m_size.width - 40.f, .7f, .2f);
     });
-    get("/weekly", [self = WeakRef(this)](JsonResult res) {
+    get("/featured", [self = WeakRef(this)](JsonResult res) {
         auto popup = self.lock();
-        if (!popup || res.isErr()) return;
+        if (!popup) return;
+        if (res.isErr()) {
+            popup->m_featuredLabel->setString("Failed to load");
+            return;
+        }
         auto json = res.unwrap();
-        int id = jInt(json, "levelID");
-        std::string name = json.contains("rating") ? jStr(json["rating"], "levelName") : "";
-        popup->m_weeklyLabel->setString(id > 0
-            ? fmt::format("Current: {} ({})", name.empty() ? "Unknown" : name, id).c_str()
-            : "No Weekly Layout set");
+        std::string text;
+        for (auto const& slot : FEATURED_SLOTS) {
+            int id = 0;
+            std::string name;
+            if (json.contains(slot.id)) {
+                auto const& entry = json[slot.id];
+                id = jInt(entry, "levelID");
+                if (entry.contains("rating")) name = jStr(entry["rating"], "levelName");
+            }
+            if (!text.empty()) text += "\n";
+            text += id > 0
+                ? fmt::format("{}: {} ({})", slot.name, name.empty() ? "Unknown" : name, id)
+                : fmt::format("{}: none", slot.name);
+        }
+        popup->m_featuredLabel->setString(text.c_str());
     });
 }
 
@@ -130,34 +162,45 @@ void ManagePopup::setRole(std::string const& role) {
 void ManagePopup::onAddMod(CCObject*) { this->setRole("mod"); }
 void ManagePopup::onRemoveMod(CCObject*) { this->setRole("user"); }
 
-void ManagePopup::setWeekly(int levelID) {
-    if (m_busy) return;
-    m_busy = true;
-    authed("POST", "/weekly", matjson::makeObject({{"levelID", levelID}}), [self = WeakRef(this), levelID](JsonResult res) {
-        auto popup = self.lock();
-        if (popup) popup->m_busy = false;
-        if (res.isErr()) {
-            showError("Weekly Layout", res.unwrapErr());
-            return;
-        }
-        Notification::create(levelID ? "Weekly Layout updated!" : "Weekly Layout cleared", NotificationIcon::Success)->show();
-        if (popup) popup->load();
-    });
+void ManagePopup::onSlot(CCObject* sender) {
+    if (sender) m_slot = (m_slot + sender->getTag() + 3) % 3;
+    m_slotLabel->setString(FEATURED_SLOTS[m_slot].name);
 }
 
-void ManagePopup::onSetWeekly(CCObject*) {
-    auto text = m_weeklyInput->getString();
+void ManagePopup::setFeatured(int levelID) {
+    if (m_busy) return;
+    m_busy = true;
+    auto const& slot = FEATURED_SLOTS[m_slot];
+    std::string name = slot.name;
+    authed("POST", fmt::format("/featured/{}", slot.id), matjson::makeObject({{"levelID", levelID}}),
+        [self = WeakRef(this), levelID, name](JsonResult res) {
+            auto popup = self.lock();
+            if (popup) popup->m_busy = false;
+            if (res.isErr()) {
+                showError(name + " Layout", res.unwrapErr());
+                return;
+            }
+            Notification::create(name + (levelID ? " Layout updated!" : " Layout cleared"), NotificationIcon::Success)->show();
+            if (popup) {
+                popup->m_featuredInput->setString("");
+                popup->load();
+            }
+        });
+}
+
+void ManagePopup::onSetFeatured(CCObject*) {
+    auto text = m_featuredInput->getString();
     int id = 0;
     try { id = std::stoi(text); } catch (...) { id = 0; }
     if (id <= 0) {
-        showError("Weekly Layout", "Enter the ID of a rated layout.");
+        showError("Featured Layouts", "Enter the ID of a rated layout.");
         return;
     }
-    this->setWeekly(id);
+    this->setFeatured(id);
 }
 
-void ManagePopup::onClearWeekly(CCObject*) {
-    this->setWeekly(0);
+void ManagePopup::onClearFeatured(CCObject*) {
+    this->setFeatured(0);
 }
 
 void ManagePopup::onSuggestions(CCObject*) {

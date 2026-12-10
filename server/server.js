@@ -258,8 +258,8 @@ route("POST", "/levels/:id/unrate", { auth: true }, (ctx) => {
   requireRole(ctx, "owner", "mod");
   const id = int(ctx.params.id, "level ID", 1);
   q("DELETE FROM ratings WHERE level_id = ?").run(id);
-  if (Number(q("SELECT value FROM kv WHERE key = 'weekly'").get()?.value) === id) {
-    q("DELETE FROM kv WHERE key = 'weekly'").run();
+  for (const slot of SLOTS) {
+    if (Number(q("SELECT value FROM kv WHERE key = ?").get(slot)?.value) === id) q("DELETE FROM kv WHERE key = ?").run(slot);
   }
   audit(ctx.user.account_id, "unrate", { id });
   return { rated: false };
@@ -307,23 +307,37 @@ route("GET", "/lists/:type", {}, (ctx) => {
   return { levels: rows.map(ratingJson) };
 });
 
-route("GET", "/weekly", {}, () => {
-  const id = Number(q("SELECT value FROM kv WHERE key = 'weekly'").get()?.value || 0);
-  if (!id) return { levelID: 0 };
-  return { levelID: id, rating: ratingJson(q("SELECT * FROM ratings WHERE level_id = ?").get(id)) };
-});
+// Featured slots: Daily, Weekly and Monthly Layouts (set by the owner / moderators).
+const SLOTS = ["daily", "weekly", "monthly"];
 
-route("POST", "/weekly", { auth: true }, (ctx) => {
+function slotJson(slot) {
+  const id = Number(q("SELECT value FROM kv WHERE key = ?").get(slot)?.value || 0);
+  if (!id) return { slot, levelID: 0 };
+  return { slot, levelID: id, rating: ratingJson(q("SELECT * FROM ratings WHERE level_id = ?").get(id)) };
+}
+
+function setSlot(ctx, slot) {
   requireRole(ctx, "owner", "mod");
+  if (!SLOTS.includes(slot)) throw new HttpError(404, "Unknown slot");
   const id = int(ctx.body.levelID, "level ID", 0);
   if (id && !q("SELECT 1 FROM ratings WHERE level_id = ?").get(id)) {
-    throw new HttpError(400, "Only rated layouts can be the Weekly Layout");
+    throw new HttpError(400, "Only rated layouts can be featured");
   }
-  if (id) q("INSERT INTO kv (key, value) VALUES ('weekly', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(String(id));
-  else q("DELETE FROM kv WHERE key = 'weekly'").run();
-  audit(ctx.user.account_id, "weekly", { id });
-  return { levelID: id };
+  if (id) q("INSERT INTO kv (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(slot, String(id));
+  else q("DELETE FROM kv WHERE key = ?").run(slot);
+  audit(ctx.user.account_id, slot, { id });
+  return slotJson(slot);
+}
+
+route("GET", "/featured", {}, () => Object.fromEntries(SLOTS.map((s) => [s, slotJson(s)])));
+route("GET", "/featured/:slot", {}, (ctx) => {
+  if (!SLOTS.includes(ctx.params.slot)) throw new HttpError(404, "Unknown slot");
+  return slotJson(ctx.params.slot);
 });
+route("POST", "/featured/:slot", { auth: true }, (ctx) => setSlot(ctx, ctx.params.slot));
+// Older mod versions
+route("GET", "/weekly", {}, () => slotJson("weekly"));
+route("POST", "/weekly", { auth: true }, (ctx) => setSlot(ctx, "weekly"));
 
 // --- users / leaderboards ---
 

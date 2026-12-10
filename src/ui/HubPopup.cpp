@@ -14,14 +14,15 @@ HubPopup* HubPopup::create() {
 
 static CCNode* bigButtonSprite(char const* frameName, char const* text) {
     auto node = CCNode::create();
-    node->setContentSize({70.f, 78.f});
+    node->setContentSize({60.f, 70.f});
     auto icon = spr(frameName);
-    float scale = 56.f / std::max(icon->getContentSize().width, icon->getContentSize().height);
+    float scale = 48.f / std::max(icon->getContentSize().width, icon->getContentSize().height);
     icon->setScale(scale);
-    icon->setPosition({35.f, 48.f});
+    icon->setPosition({30.f, 42.f});
     node->addChild(icon);
-    auto label = makeLabel(text, "bigFont.fnt", .32f);
-    label->setPosition({35.f, 8.f});
+    auto label = makeLabel(text, "bigFont.fnt", .3f);
+    label->limitLabelWidth(60.f, .3f, .1f);
+    label->setPosition({30.f, 7.f});
     node->addChild(label);
     return node;
 }
@@ -45,11 +46,13 @@ bool HubPopup::init() {
         {"RL_starBig.png", "Classic", menu_selector(HubPopup::onClassic)},
         {"RL_planetBig.png", "Platformer", menu_selector(HubPopup::onPlatformer)},
         {"RL_demonList01.png", "Demons", menu_selector(HubPopup::onDemons)},
+        {"RL_daily01.png", "Daily", menu_selector(HubPopup::onDaily)},
         {"RL_weekly01.png", "Weekly", menu_selector(HubPopup::onWeekly)},
+        {"RL_monthly01.png", "Monthly", menu_selector(HubPopup::onMonthly)},
     };
-    for (int i = 0; i < 4; ++i) {
+    for (int i = 0; i < 6; ++i) {
         auto btn = makeButton(bigButtonSprite(bigs[i].frame, bigs[i].text), this, bigs[i].sel);
-        btn->setPosition({w / 2 + (i - 1.5f) * 92.f, h - 105.f});
+        btn->setPosition({w / 2 + (i - 2.5f) * 64.f, h - 105.f});
         menu->addChild(btn);
     }
 
@@ -159,18 +162,22 @@ void HubPopup::onDemons(CCObject*) { this->openList("demons", "No demon layouts 
 void HubPopup::onRecent(CCObject*) { this->openList("recent", "No layouts have been rated yet."); }
 void HubPopup::onFeatured(CCObject*) { this->openList("featured", "No layouts have been featured yet."); }
 
-void HubPopup::onWeekly(CCObject*) {
+void HubPopup::openFeatured(std::string const& slot) {
     if (m_busy) return;
+    std::string name = "Featured";
+    for (auto const& s : FEATURED_SLOTS) {
+        if (slot == s.id) name = s.name;
+    }
     m_busy = true;
     m_status->setString("Loading...");
-    get("/weekly", [self = WeakRef(this)](JsonResult res) {
+    get("/featured/" + slot, [self = WeakRef(this), name](JsonResult res) {
         auto popup = self.lock();
         if (popup) {
             popup->m_busy = false;
             popup->m_status->setString("");
         }
         if (res.isErr()) {
-            showError("Weekly Layout", res.unwrapErr());
+            showError(name + " Layout", res.unwrapErr());
             return;
         }
         auto json = res.unwrap();
@@ -179,9 +186,14 @@ void HubPopup::onWeekly(CCObject*) {
             auto rating = Rating::fromJson(json["rating"]);
             if (rating.rated) cacheRating(rating);
         }
-        openLevelList(id > 0 ? std::vector<int>{id} : std::vector<int>{}, "There is no Weekly Layout right now. Check back later!");
+        openLevelList(id > 0 ? std::vector<int>{id} : std::vector<int>{},
+            fmt::format("There is no {} Layout right now. Check back later!", name));
     });
 }
+
+void HubPopup::onDaily(CCObject*) { this->openFeatured("daily"); }
+void HubPopup::onWeekly(CCObject*) { this->openFeatured("weekly"); }
+void HubPopup::onMonthly(CCObject*) { this->openFeatured("monthly"); }
 
 void HubPopup::onLeaderboards(CCObject*) {
     LeaderboardPopup::create()->show();

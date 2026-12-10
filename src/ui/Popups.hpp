@@ -38,7 +38,7 @@ protected:
     void onToggleCoins(CCObject* sender);
     void onSubmit(CCObject*);
     void onUnrate(CCObject*);
-    void onWeekly(CCObject*);
+    void onFeatureSlot(CCObject* sender);
 
 public:
     ~RatePopup() override;
@@ -76,7 +76,10 @@ protected:
     void onClassic(CCObject*);
     void onPlatformer(CCObject*);
     void onDemons(CCObject*);
+    void openFeatured(std::string const& slot);
+    void onDaily(CCObject*);
     void onWeekly(CCObject*);
+    void onMonthly(CCObject*);
     void onRecent(CCObject*);
     void onFeatured(CCObject*);
     void onLeaderboards(CCObject*);
@@ -131,19 +134,22 @@ public:
 class ManagePopup : public geode::Popup {
 protected:
     TextInput* m_userInput = nullptr;
-    TextInput* m_weeklyInput = nullptr;
+    TextInput* m_featuredInput = nullptr;
     CCLabelBMFont* m_staffLabel = nullptr;
-    CCLabelBMFont* m_weeklyLabel = nullptr;
+    CCLabelBMFont* m_featuredLabel = nullptr;
+    CCLabelBMFont* m_slotLabel = nullptr;
+    int m_slot = 1; // index into FEATURED_SLOTS
     bool m_busy = false;
 
     bool init();
     void load();
     void setRole(std::string const& role);
-    void setWeekly(int levelID);
+    void setFeatured(int levelID);
+    void onSlot(CCObject* sender);
     void onAddMod(CCObject*);
     void onRemoveMod(CCObject*);
-    void onSetWeekly(CCObject*);
-    void onClearWeekly(CCObject*);
+    void onSetFeatured(CCObject*);
+    void onClearFeatured(CCObject*);
     void onSuggestions(CCObject*);
 
 public:
