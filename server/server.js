@@ -25,6 +25,7 @@ const LIST_LIMIT = 100;
 // Rubies (the Rated Layouts equivalent of mana orbs) awarded per rating on first completion.
 const RUBIES = [0, 25, 50, 75, 125, 175, 225, 275, 350, 425, 500];
 
+console.log(`Starting Rated Layouts server (Node ${process.version}), opening database ${DB_PATH}`);
 const db = new DatabaseSync(DB_PATH);
 db.exec(`
 PRAGMA journal_mode = WAL;
@@ -483,6 +484,11 @@ export const server = http.createServer(async (req, res) => {
   }
 });
 
+const HOST = process.env.HOST || "0.0.0.0";
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split("/").pop())) {
-  server.listen(PORT, () => console.log(`Rated Layouts server listening on :${PORT} (owner: ${OWNER_USERNAME})`));
+  process.on("uncaughtException", (e) => console.error("Uncaught exception:", e));
+  process.on("unhandledRejection", (e) => console.error("Unhandled rejection:", e));
+  server.on("error", (e) => { console.error("Server failed to start:", e); process.exit(1); });
+  server.listen(PORT, HOST, () =>
+    console.log(`Rated Layouts server listening on ${HOST}:${PORT} (owner: ${OWNER_USERNAME}, db: ${DB_PATH})`));
 }
