@@ -16,7 +16,7 @@ bool ManagePopup::init() {
     if (!Popup::init(360.f, 290.f)) return false;
     auto const w = m_size.width;
     auto const h = m_size.height;
-    this->setTitle("Manage Rated Layouts");
+    this->setTitle("Manage Blueprints");
 
     auto menu = CCMenu::create();
     menu->setPosition({0.f, 0.f});

@@ -1,4 +1,4 @@
-// Rated Layouts backend server.
+// Blueprints backend server.
 // Zero dependencies: needs Node.js 22.13+ (uses the built-in node:sqlite module).
 //
 // Environment variables:
@@ -22,10 +22,10 @@ const ALLOW_DEV_AUTH = process.env.ALLOW_DEV_AUTH === "1";
 const SESSION_DAYS = 30;
 const LIST_LIMIT = 100;
 
-// Rubies (the Rated Layouts equivalent of mana orbs) awarded per rating on first completion.
+// Rubies (the Blueprints equivalent of mana orbs) awarded per rating on first completion.
 const RUBIES = [0, 25, 50, 75, 125, 175, 225, 275, 350, 425, 500];
 
-console.log(`Starting Rated Layouts server (Node ${process.version}), opening database ${DB_PATH}`);
+console.log(`Starting Blueprints server (Node ${process.version}), opening database ${DB_PATH}`);
 const db = new DatabaseSync(DB_PATH);
 db.exec(`
 PRAGMA journal_mode = WAL;
@@ -267,7 +267,7 @@ route("POST", "/levels/:id/unrate", { auth: true }, (ctx) => {
 
 route("POST", "/levels/:id/complete", { auth: true }, (ctx) => {
   const id = int(ctx.params.id, "level ID", 1);
-  if (ctx.userRow.banned) throw new HttpError(403, "You are banned from Rated Layouts");
+  if (ctx.userRow.banned) throw new HttpError(403, "You are banned from Blueprints");
   const r = q("SELECT * FROM ratings WHERE level_id = ?").get(id);
   if (!r) throw new HttpError(404, "This layout is not rated");
   const coins = int(ctx.body.coins ?? 0, "coins", 0, 3);
@@ -370,7 +370,7 @@ route("GET", "/leaderboard/:type", {}, (ctx) => {
 
 route("POST", "/levels/:id/suggest", { auth: true }, (ctx) => {
   const id = int(ctx.params.id, "level ID", 1);
-  if (ctx.userRow.banned) throw new HttpError(403, "You are banned from Rated Layouts");
+  if (ctx.userRow.banned) throw new HttpError(403, "You are banned from Blueprints");
   if (q("SELECT 1 FROM ratings WHERE level_id = ?").get(id)) throw new HttpError(400, "This layout is already rated");
   const b = ctx.body;
   q(`INSERT INTO suggestions (level_id, account_id, stars, platformer, level_name, creator_name, created_at)
@@ -409,7 +409,7 @@ function findUser(b) {
   const user = b.accountID
     ? q("SELECT * FROM users WHERE account_id = ?").get(int(b.accountID, "account ID", 1))
     : q("SELECT * FROM users WHERE lower(username) = lower(?)").get(str(b.username, 32));
-  if (!user) throw new HttpError(404, "User not found. They need to log in to Rated Layouts once first.");
+  if (!user) throw new HttpError(404, "User not found. They need to log in to Blueprints once first.");
   return user;
 }
 
@@ -446,7 +446,7 @@ route("GET", "/audit", { auth: true }, (ctx) => {
   return { entries: q("SELECT * FROM audit_log ORDER BY id DESC LIMIT 100").all() };
 });
 
-route("GET", "/", {}, () => ({ name: "Rated Layouts server", ok: true }));
+route("GET", "/", {}, () => ({ name: "Blueprints server", ok: true }));
 
 // ---------- server ----------
 
@@ -504,5 +504,5 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split("/").pop()
   process.on("unhandledRejection", (e) => console.error("Unhandled rejection:", e));
   server.on("error", (e) => { console.error("Server failed to start:", e); process.exit(1); });
   server.listen(PORT, HOST, () =>
-    console.log(`Rated Layouts server listening on ${HOST}:${PORT} (owner: ${OWNER_USERNAME}, db: ${DB_PATH})`));
+    console.log(`Blueprints server listening on ${HOST}:${PORT} (owner: ${OWNER_USERNAME}, db: ${DB_PATH})`));
 }

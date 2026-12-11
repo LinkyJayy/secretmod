@@ -63,7 +63,7 @@ public:
     static SuggestPopup* create(GJGameLevel* level);
 };
 
-// ---- Main Rated Layouts menu ----
+// ---- Main Blueprints menu ----
 class HubPopup : public geode::Popup {
 protected:
     bool m_busy = false;

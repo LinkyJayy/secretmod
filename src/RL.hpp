@@ -11,7 +11,7 @@ using namespace geode::prelude;
 
 namespace rl {
 
-// The GD username that owns and manages Rated Layouts. The server enforces this too.
+// The GD username that owns and manages Blueprints. The server enforces this too.
 inline constexpr char const* OWNER_USERNAME = "Zalith9";
 
 // ---------- data ----------

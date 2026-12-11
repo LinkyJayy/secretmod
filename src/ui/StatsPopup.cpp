@@ -18,7 +18,7 @@ bool StatsPopup::init(int accountID, std::string const& username) {
     m_self = accountID == 0 || accountID == myAccount;
     m_accountID = m_self ? myAccount : accountID;
     m_username = m_self ? std::string(GJAccountManager::sharedState()->m_username) : username;
-    this->setTitle(m_username.empty() ? "Rated Layouts" : m_username);
+    this->setTitle(m_username.empty() ? "Blueprints" : m_username);
 
     m_content = CCNode::create();
     m_mainLayer->addChild(m_content);
@@ -154,7 +154,7 @@ void StatsPopup::onToggleBan(CCObject*) {
     bool ban = !m_stats->banned;
     createQuickPopup(
         ban ? "Ban Player" : "Unban Player",
-        ban ? fmt::format("Ban <cy>{}</c> from Rated Layouts? They will be hidden from leaderboards and can't earn rewards or vote.", m_username)
+        ban ? fmt::format("Ban <cy>{}</c> from Blueprints? They will be hidden from leaderboards and can't earn rewards or vote.", m_username)
             : fmt::format("Unban <cy>{}</c>?", m_username),
         "Cancel", ban ? "Ban" : "Unban",
         [self = WeakRef(this), ban](FLAlertLayer*, bool confirm) {
@@ -181,7 +181,7 @@ void StatsPopup::onReset(CCObject*) {
     if (m_busy) return;
     createQuickPopup(
         "Reset Stats",
-        fmt::format("Reset all Rated Layouts progress of <cy>{}</c>? This can't be undone.", m_username),
+        fmt::format("Reset all Blueprints progress of <cy>{}</c>? This can't be undone.", m_username),
         "Cancel", "Reset",
         [self = WeakRef(this)](FLAlertLayer*, bool confirm) {
             auto popup = self.lock();
@@ -205,7 +205,7 @@ void StatsPopup::onReset(CCObject*) {
 
 void StatsPopup::onLogout(CCObject*) {
     logout();
-    Notification::create("Logged out of Rated Layouts", NotificationIcon::Info)->show();
+    Notification::create("Logged out of Blueprints", NotificationIcon::Info)->show();
     this->onClose(nullptr);
 }
 

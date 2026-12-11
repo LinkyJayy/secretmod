@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Backend for the Rated Layouts Geode mod",
+  "description": "Backend for the Blueprints Geode mod",
   "engines": { "node": ">=22.13" },
   "scripts": {
     "start": "node server.js",

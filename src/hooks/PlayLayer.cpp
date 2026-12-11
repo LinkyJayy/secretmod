@@ -173,7 +173,7 @@ class $modify(RLPlayLayer, PlayLayer) {
             [rating](JsonResult res) {
                 if (res.isErr()) {
                     log::warn("Failed to submit completion: {}", res.unwrapErr());
-                    Notification::create(fmt::format("Rated Layouts: {}", res.unwrapErr()), NotificationIcon::Error)->show();
+                    Notification::create(fmt::format("Blueprints: {}", res.unwrapErr()), NotificationIcon::Error)->show();
                     return;
                 }
                 auto json = res.unwrap();

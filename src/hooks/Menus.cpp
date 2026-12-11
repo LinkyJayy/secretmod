@@ -18,7 +18,7 @@ class $modify(RLMenuLayer, MenuLayer) {
     }
 };
 
-// Rated Layouts button in the Create / online menu.
+// Blueprints button in the Create / online menu.
 class $modify(RLCreatorLayer, CreatorLayer) {
     bool init() {
         if (!CreatorLayer::init()) return false;
@@ -42,7 +42,7 @@ class $modify(RLCreatorLayer, CreatorLayer) {
     }
 };
 
-// Rated Layouts stats button on profiles.
+// Blueprints stats button on profiles.
 class $modify(RLProfilePage, ProfilePage) {
     struct Fields {
         int accountID = 0;

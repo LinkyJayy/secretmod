@@ -1,4 +1,4 @@
-# Builds the Rated Layouts server (used by Railway and other Docker hosts).
+# Builds the Blueprints server (used by Railway and other Docker hosts).
 FROM node:22-alpine
 WORKDIR /app
 COPY server/package.json server/server.js ./

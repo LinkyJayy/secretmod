@@ -45,7 +45,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Rated Layouts (latest build)
-          body: Latest build of Rated Layouts for Windows and Android64 (GD 2.2091). Download the .geode file below and put it in your geode/mods folder.
+          name: Blueprints (latest build)
+          body: Latest build of Blueprints for Windows and Android64 (GD 2.2091). Download the .geode file below and put it in your geode/mods folder.
           make_latest: true
           files: ${{ steps.build.outputs.build-output }}/*.geode

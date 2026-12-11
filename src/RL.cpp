@@ -90,12 +90,12 @@ static JsonResult parseResponse(web::WebResponse& res) {
         std::string msg = jStr(json, "error");
         if (msg.empty()) {
             msg = code <= 0
-                ? std::string("Could not reach the Rated Layouts server. Check the Server URL in the mod settings.")
+                ? std::string("Could not reach the Blueprints server. Check the Server URL in the mod settings.")
                 : fmt::format("Server error (HTTP {})", code);
         }
         return Err(msg);
     }
-    if (!json.isObject()) return Err(std::string("Invalid response from the Rated Layouts server."));
+    if (!json.isObject()) return Err(std::string("Invalid response from the Blueprints server."));
     return Ok(std::move(json));
 }
 
@@ -139,7 +139,7 @@ void authed(std::string method, std::string path, std::optional<matjson::Value> 
                     }
                     rawRequest(method, path, body, true, [cb](JsonResult result2) {
                         if (result2.isErr() && result2.unwrapErr() == UNAUTHORIZED) {
-                            cb(Err(std::string("Could not log in to Rated Layouts.")));
+                            cb(Err(std::string("Could not log in to Blueprints.")));
                             return;
                         }
                         cb(result2);
@@ -180,7 +180,7 @@ void ensureSession(std::function<void(Result<>)> cb) {
     loadSession();
     int accountID = GJAccountManager::sharedState()->m_accountID;
     if (accountID <= 0) {
-        cb(Err(std::string("You need to be logged into a Geometry Dash account to use Rated Layouts online features.")));
+        cb(Err(std::string("You need to be logged into a Geometry Dash account to use Blueprints online features.")));
         return;
     }
     if (!s_session.empty() && s_sessionAccount == accountID) {
@@ -191,7 +191,7 @@ void ensureSession(std::function<void(Result<>)> cb) {
     if (s_authing) return;
     s_authing = true;
 
-    Notification::create("Rated Layouts: logging in...", NotificationIcon::Loading)->show();
+    Notification::create("Blueprints: logging in...", NotificationIcon::Loading)->show();
 
     async::spawn(argon::startAuth(), [](Result<std::string> res) {
         std::string token;
@@ -218,7 +218,7 @@ void ensureSession(std::function<void(Result<>)> cb) {
                 Mod::get()->setSavedValue<std::string>("session", s_session);
                 Mod::get()->setSavedValue<int>("session-account", s_sessionAccount);
                 Mod::get()->setSavedValue<std::string>("role", s_role);
-                Notification::create("Rated Layouts: logged in!", NotificationIcon::Success)->show();
+                Notification::create("Blueprints: logged in!", NotificationIcon::Success)->show();
                 finishAuth(Ok());
             });
         });
@@ -257,7 +257,7 @@ void setMyStats(UserStats const& stats) {
 void refreshMe(std::function<void(std::optional<UserStats>)> cb) {
     authed("GET", "/me", std::nullopt, [cb](JsonResult res) {
         if (res.isErr()) {
-            log::warn("Failed to fetch Rated Layouts profile: {}", res.unwrapErr());
+            log::warn("Failed to fetch Blueprints profile: {}", res.unwrapErr());
             if (cb) cb(std::nullopt);
             return;
         }
@@ -426,7 +426,7 @@ std::string formatNum(int n) {
 
 void openLevelList(std::vector<int> const& ids, std::string const& emptyMessage) {
     if (ids.empty()) {
-        FLAlertLayer::create("Rated Layouts", emptyMessage, "OK")->show();
+        FLAlertLayer::create("Blueprints", emptyMessage, "OK")->show();
         return;
     }
     std::string query;

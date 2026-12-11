@@ -140,7 +140,7 @@ void HubPopup::openList(std::string const& type, std::string const& empty) {
             popup->m_status->setString("");
         }
         if (res.isErr()) {
-            showError("Rated Layouts", res.unwrapErr());
+            showError("Blueprints", res.unwrapErr());
             return;
         }
         std::vector<int> ids;

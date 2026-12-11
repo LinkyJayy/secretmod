@@ -5,8 +5,8 @@
 		"android": "2.2091"
 	},
 	"id": "zalith9.rated-layouts",
-	"name": "Rated Layouts",
-	"version": "v1.1.0",
+	"name": "Blueprints",
+	"version": "v1.2.0",
 	"developer": "Zalith9",
 	"description": "A rating system for layouts: earn Sparks, Planets, Rubies and Blue Coins!",
 	"tags": ["online", "enhancement", "interface"],
@@ -25,7 +25,7 @@
 		"server-url": {
 			"type": "string",
 			"name": "Server URL",
-			"description": "The Rated Layouts server to connect to.",
+			"description": "The Blueprints server to connect to.",
 			"default": "https://rated-layouts-production.up.railway.app"
 		},
 		"auto-submit": {
@@ -43,7 +43,7 @@
 		"show-cell-badges": {
 			"type": "bool",
 			"name": "Badges In Level Lists",
-			"description": "Show the Rated Layouts rating on levels in search results and lists.",
+			"description": "Show the Blueprints rating on levels in search results and lists.",
 			"default": true
 		}
 	}
